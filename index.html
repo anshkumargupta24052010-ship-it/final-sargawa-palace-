@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sargawa — The Palace Resort</title>
+
+  <!-- ====== Google Fonts (Royal Theme) ====== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- ====== Additional fonts for the new premium footer ====== -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- ====== Tailwind, Lucide, GSAP, ScrollTrigger, EmailJS ====== -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+  <style>
+    /* ----- Royal Heritage Color Palette ----- */
+    :root {
+      --cream: #FBF8F2;
+      --cream-deep: #F1E9D8;
+      --ink: #241F1A;
+      --charcoal: #4A4038;
+      --gold: #B4863E;
+      --gold-soft: #DEC28C;
+      --wine: #6C2B3A;
+      --line: rgba(36,31,26,0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'Jost', sans-serif;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, .display {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 500;
+    }
+    .tracked {
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+    .gold-text { color: var(--gold); }
+    .gold-line {
+      width: 56px;
+      height: 1px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+    }
+    ::selection { background: var(--gold); color: var(--cream); }
+
+    /* ----- Navigation (Fixed, Highest Z-Index) ----- */
+    #navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 9999 !important;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 5vw;
+      background: transparent;
+      border-bottom: 1px solid transparent;
+      transition: background 0.4s, box-shadow 0.4s, padding 0.4s;
+      pointer-events: auto !important;
+    }
+    #navbar.scrolled {
+      background: rgba(251,248,242,0.94);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+      padding: 0.6rem 5vw;
+    }
+    #navbar .brand {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--ink);
+      font-family: 'Cormorant Garamond', serif;
+    }
+    .tab-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.3rem 1.2rem;
+    }
+    .tab-nav a {
+      background: transparent;
+      border: none;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--charcoal);
+      padding: 0.3rem 0.1rem;
+      cursor: pointer;
+      transition: color 0.3s, border-color 0.3s;
+      border-bottom: 2px solid transparent;
+      font-weight: 600;
+      text-decoration: none;
+      pointer-events: auto;
+    }
+    .tab-nav a:hover { color: var(--ink); }
+    .tab-nav a.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+    #menu-toggle {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1.6rem;
+      color: var(--ink);
+      padding: 0.2rem;
+      pointer-events: auto;
+      display: none;
+    }
+    @media (max-width: 1024px) {
+      .tab-nav { gap: 0.2rem 0.8rem; }
+      .tab-nav a { font-size: 0.65rem; }
+      #navbar .brand { font-size: 1.2rem; }
+      #menu-toggle { display: block; }
+    }
+    @media (max-width: 768px) {
+      .tab-nav a { font-size: 0.55rem; padding: 0.2rem 0.05rem; }
+    }
+
+    /* ----- Mobile Menu (Fullscreen) ----- */
+    #mobile-menu {
+      position: fixed;
+      inset: 0;
+      background: var(--cream);
+      z-index: 9998;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.8rem;
+      padding: 2rem;
+    }
+    #mobile-menu.open { display: flex; }
+    #mobile-menu a {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    #mobile-close {
+      position: absolute;
+      top: 1.5rem;
+      right: 1.5rem;
+      background: none;
+      border: none;
+      font-size: 2.5rem;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    /* ====== VIEW CONTAINERS ====== */
+    .view {
+      display: none !important;  /* all hidden by default */
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .view.active {
+      display: block !important;
+      opacity: 1;
+    }
+
+    /* ====== HOME TAB – SCROLL-DRIVEN WALKTHROUGH ====== */
+    .walkthrough-stage {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.9s cubic-bezier(.2,.7,.2,1), transform 0.9s cubic-bezier(.2,.7,.2,1);
+    }
+    .walkthrough-stage.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .safe-image-container {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: linear-gradient(135deg, #4a3620 0%, #7a5a30 45%, #b78a45 100%);
+    }
+    .walk-fallback {
+      background: linear-gradient(135deg, #2a1f14 0%, #5a4020 50%, #8a6a35 100%) !important;
+    }
+    .suite-fallback {
+      background: linear-gradient(135deg, #C79A4B 0%, #7A2430 100%) !important;
+    }
+    .bounce-anim {
+      animation: bounce 2.4s infinite;
+    }
+    @keyframes bounce {
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(8px)}
+    }
+
+    .word-wrapper {
+      display: inline-block;
+      overflow: hidden;
+      margin-right: 0.28em;
+    }
+    .word-inner {
+      display: inline-block;
+      transform: translateY(110%);
+      transition: transform 0.75s cubic-bezier(.2,.7,.2,1);
+    }
+    .reveal-heading.visible .word-inner {
+      transform: translateY(0%);
+    }
+
+    /* ----- Premium Alternating Z-Pattern Cards ----- */
+    .z-card {
+      display: flex;
+      flex-direction: column;
+      background: #FAF6ED;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 2.5rem;
+      transition: box-shadow 0.4s, transform 0.4s;
+    }
+    .z-card:hover {
+      box-shadow: 0 16px 40px -20px rgba(0,0,0,0.12);
+      transform: translateY(-4px);
+    }
+    .z-card .z-img {
+      flex: 1;
+      min-height: 220px;
+      background: var(--cream-deep);
+      overflow: hidden;
+    }
+    .z-card .z-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+    .z-card:hover .z-img img {
+      transform: scale(1.04);
+    }
+    .z-card .z-body {
+      flex: 1.2;
+      padding: 2rem 2rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .z-card .z-body h3 {
+      font-size: 1.7rem;
+      font-weight: 500;
+      color: var(--ink);
+      font-family: 'Cormorant Garamond', serif;
+    }
+    .z-card .z-body .sub-info {
+      font-size: 0.8rem;
+      color: var(--charcoal);
+      font-weight: 400;
+      letter-spacing: 0.04em;
+    }
+    .z-card .z-body .desc {
+      color: var(--charcoal);
+      font-size: 0.95rem;
+      line-height: 1.7;
+      font-weight: 300;
+    }
+    .z-card .z-body .price-tag {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--gold);
+      letter-spacing: 0.02em;
+    }
+    .z-card .z-body .gold-divider {
+      width: 40px;
+      height: 2px;
+      background: var(--gold);
+      opacity: 0.5;
+    }
+    .z-card .z-body .btn-outline {
+      display: inline-block;
+      margin-top: 0.4rem;
+      padding: 0.5rem 1.4rem;
+      border: 1px solid var(--gold);
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.3s, color 0.3s;
+      background: transparent;
+      align-self: flex-start;
+    }
+    .z-card .z-body .btn-outline:hover {
+      background: var(--gold);
+      color: var(--cream);
+      box-shadow: 0 4px 12px rgba(180,134,62,0.2);
+    }
+
+    @media (min-width: 768px) {
+      .z-card { flex-direction: row; }
+      .z-card.img-right { flex-direction: row-reverse; }
+      .z-card .z-img { flex: 1; min-height: 280px; max-height: 340px; }
+      .z-card .z-body { flex: 1.2; padding: 2.4rem 2.4rem 2rem 2rem; }
+      .z-card.img-right .z-body { padding: 2.4rem 2rem 2rem 2.4rem; }
+    }
+
+    /* ----- REACH US – Asymmetric Grid ----- */
+    .reach-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      overflow: hidden;
+      background: var(--cream);
+    }
+    @media (min-width: 1024px) {
+      .reach-grid { grid-template-columns: 65% 35%; }
+    }
+    .reach-grid .reach-map {
+      min-height: 320px;
+      background: var(--cream-deep);
+      border: 4px solid var(--cream);
+    }
+    .reach-grid .reach-map iframe {
+      width: 100%;
+      height: 100%;
+      min-height: 320px;
+      display: block;
+      border: 0;
+    }
+    .reach-grid .reach-details {
+      background: linear-gradient(145deg, #1A1512 0%, #2A2420 100%);
+      padding: 2.5rem 2rem;
+      color: var(--cream);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-left: 2px solid var(--gold);
+    }
+    .reach-grid .reach-details .gold-accent {
+      color: var(--gold);
+      font-size: 0.7rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+    .reach-grid .reach-details h3 {
+      font-size: 2rem;
+      margin-bottom: 1.5rem;
+      color: var(--cream);
+    }
+    .reach-grid .reach-details .detail-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+    .reach-grid .reach-details .detail-row .icon {
+      font-size: 1.2rem;
+      color: var(--gold);
+      min-width: 1.8rem;
+      text-align: center;
+      margin-top: 0.1rem;
+    }
+    .reach-grid .reach-details .detail-row .info .label {
+      font-size: 0.6rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      opacity: 0.7;
+      font-weight: 600;
+    }
+    .reach-grid .reach-details .detail-row .info .value {
+      font-size: 0.95rem;
+      font-weight: 400;
+      color: var(--cream);
+      line-height: 1.4;
+    }
+    @media (max-width: 1023px) {
+      .reach-grid .reach-details { border-left: none; border-top: 2px solid var(--gold); }
+    }
+
+    /* ====== MODAL OVERLAYS ====== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(36,31,26,0.55);
+      backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      pointer-events: none;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-overlay .modal-card {
+      background: var(--cream);
+      border: 1px solid var(--gold);
+      max-width: 1100px;
+      width: 92%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 2rem;
+      position: relative;
+      box-shadow: 0 30px 60px -20px rgba(0,0,0,0.3);
+      border-radius: 4px;
+    }
+    .modal-overlay .close-modal {
+      position: absolute;
+      top: 1rem;
+      right: 1.5rem;
+      background: none;
+      border: none;
+      font-size: 1.8rem;
+      cursor: pointer;
+      color: var(--ink);
+      transition: transform 0.2s;
+    }
+    .modal-overlay .close-modal:hover { transform: rotate(90deg); }
+
+    .split-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 2rem; }
+    @media (max-width:768px){ .split-grid { grid-template-columns: 1fr; } }
+
+    .split-left .main-img { width:100%; aspect-ratio:4/3; object-fit:cover; border:1px solid var(--line); }
+    .split-left .thumb-row { display:flex; gap:0.5rem; margin:0.75rem 0; flex-wrap:wrap; }
+    .split-left .thumb-row img { width:70px; height:50px; object-fit:cover; border:1px solid var(--line); cursor:pointer; transition:border-color 0.2s; }
+    .split-left .thumb-row img.active-thumb { border-color:var(--gold); }
+    .split-left .btn-360 { display:block; width:100%; padding:0.7rem; background:var(--cream-deep); border:1px dashed var(--gold); font-weight:500; cursor:pointer; transition:background 0.3s,color 0.3s; text-align:center; }
+    .split-left .btn-360:hover { background:var(--gold); color:var(--cream); }
+
+    .split-right .spec-strip { display:flex; gap:1.5rem; font-size:0.8rem; text-transform:uppercase; color:var(--gold); font-weight:500; border-bottom:1px solid var(--line); padding-bottom:0.5rem; margin-bottom:1rem; }
+    .split-right .rate-box { display:none; align-items:baseline; gap:0.5rem; margin:1rem 0 1.5rem; }
+    .split-right .rate-box .rate-amount { font-family:'Cormorant Garamond',serif; font-size:2rem; font-weight:600; color:var(--gold); }
+    .split-right .rate-box .rate-label { font-size:0.7rem; text-transform:uppercase; color:var(--charcoal); letter-spacing:0.1em; }
+    .split-right .meal-plan-wrapper { display:none; margin:1.5rem 0; }
+    .split-right .meal-plan-wrapper h4 { font-family:'Cormorant Garamond',serif; font-size:1.1rem; margin-bottom:0.5rem; }
+    .split-right .meal-plans { display:grid; grid-template-columns:repeat(4,1fr); gap:0.5rem; }
+    @media(max-width:500px){ .split-right .meal-plans { grid-template-columns:repeat(2,1fr); } }
+    .split-right .meal-plans .plan-card { border:1px solid var(--line); background:var(--cream); padding:0.5rem; text-align:center; cursor:pointer; transition:border-color 0.2s,background 0.2s; border-radius:2px; }
+    .split-right .meal-plans .plan-card.active-plan { border-color:var(--gold); background:var(--cream-deep); }
+    .split-right .meal-plans .plan-card .plan-code { font-weight:600; font-size:0.9rem; }
+    .split-right .meal-plans .plan-card .plan-price { color:var(--gold); font-weight:600; font-size:0.85rem; }
+    .split-right .amenities-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:0.5rem; margin:1rem 0 1.5rem; }
+    .split-right .amenities-grid .amenity-tag { background:var(--cream-deep); padding:0.3rem 0.7rem; font-size:0.8rem; border-radius:2px; color:var(--ink); }
+
+    .booking-form label { display:block; font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--charcoal); margin:1rem 0 0.2rem; }
+    .booking-form input, .booking-form select, .booking-form textarea {
+      width:100%; padding:0.7rem; border:1px solid var(--line); background:var(--cream); font-family:'Jost',sans-serif; color:var(--ink); outline:none; transition:border-color 0.3s;
+    }
+    .booking-form input:focus, .booking-form select:focus, .booking-form textarea:focus { border-color:var(--gold); }
+    .booking-form .btn-primary {
+      background:var(--gold); color:var(--cream); border:none; padding:0.8rem 2rem; font-weight:500; letter-spacing:0.12em; text-transform:uppercase; cursor:pointer; transition:background 0.3s; width:100%; margin-top:1.5rem;
+    }
+    .booking-form .btn-primary:hover { background:#9E7538; }
+
+    /* ====== CHRONICLES OF PATRONAGE ====== */
+    .chronicles-section {
+      background: linear-gradient(160deg, #1A1512 0%, #2A2420 100%);
+      padding: 5rem 6vw;
+      color: var(--cream);
+      border-top: 2px solid var(--gold);
+      border-bottom: 2px solid var(--gold);
+    }
+    .chronicles-section .ledger-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.8rem;
+      font-weight: 500;
+      color: var(--cream);
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+    .chronicles-section .ledger-sub {
+      text-align: center;
+      font-size: 0.8rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      margin-bottom: 2.5rem;
+    }
+    .chronicles-section .ledger-divider {
+      width: 80px;
+      height: 1px;
+      background: var(--gold);
+      margin: 0 auto 2.5rem;
+    }
+    .review-stats-ledger {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(180,134,62,0.25);
+      padding: 2rem;
+      text-align: center;
+      backdrop-filter: blur(4px);
+    }
+    .review-stats-ledger .big-rating {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3.5rem;
+      font-weight: 600;
+      color: var(--gold);
+    }
+    .review-stats-ledger .stars { color: var(--gold); font-size: 1.4rem; margin: 0.5rem 0; }
+    .review-stats-ledger .count-label {
+      font-size: 0.8rem;
+      color: rgba(251,248,242,0.6);
+      letter-spacing: 0.1em;
+    }
+    .review-form-ledger input, .review-form-ledger select, .review-form-ledger textarea {
+      width: 100%;
+      padding: 0.7rem;
+      margin-bottom: 0.8rem;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(180,134,62,0.2);
+      color: var(--cream);
+      font-family: 'Jost', sans-serif;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    .review-form-ledger input:focus, .review-form-ledger select:focus, .review-form-ledger textarea:focus {
+      border-color: var(--gold);
+    }
+    .review-form-ledger input::placeholder, .review-form-ledger textarea::placeholder {
+      color: rgba(251,248,242,0.4);
+    }
+    .review-form-ledger .btn-submit-ledger {
+      background: var(--gold);
+      color: var(--ink);
+      border: none;
+      padding: 0.7rem;
+      cursor: pointer;
+      width: 100%;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: background 0.3s;
+      font-family: 'Jost', sans-serif;
+    }
+    .review-form-ledger .btn-submit-ledger:hover { background: var(--gold-soft); }
+    .review-list-ledger .review-item-ledger {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(180,134,62,0.15);
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+      border-radius: 2px;
+    }
+    .review-list-ledger .review-item-ledger .review-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 500;
+      color: var(--cream);
+    }
+    .review-list-ledger .review-item-ledger .review-stars { color: var(--gold); }
+    .review-list-ledger .review-item-ledger .review-text {
+      color: rgba(251,248,242,0.7);
+      font-size: 0.9rem;
+      margin: 0.5rem 0;
+      line-height: 1.6;
+    }
+    .review-list-ledger .review-item-ledger .review-actions button {
+      background: none;
+      border: none;
+      color: var(--gold-soft);
+      cursor: pointer;
+      font-size: 0.8rem;
+      margin-right: 0.8rem;
+      opacity: 0.6;
+      transition: opacity 0.2s;
+    }
+    .review-list-ledger .review-item-ledger .review-actions button:hover { opacity: 1; }
+    .review-list-ledger .review-item-ledger .review-actions .delete { color: #c0392b; }
+
+    /* ====== NEW PREMIUM FOOTER ====== */
+    .footer-link-premium { transition: color 0.25s ease; }
+    .footer-link-premium:hover { color: #DEC28C !important; }
+
+    /* ====== OTHER UTILITIES ====== */
+    .p-side { padding: 0 8%; }
+    .page-header { text-align: center; padding: 40px 8% 20px 8%; }
+
+    .alt-row {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+      background: var(--cream);
+      border: 1px solid var(--line);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      border-radius: 4px;
+      transition: box-shadow 0.3s;
+    }
+    .alt-row:hover { box-shadow: 0 8px 24px -12px rgba(0,0,0,0.1); }
+    .alt-row .alt-img { flex:1; aspect-ratio:4/3; object-fit:cover; background:var(--cream-deep); border-radius:2px; }
+    .alt-row .alt-text { flex:1.2; }
+    .alt-row .alt-text h3 { font-family:'Cormorant Garamond',serif; font-size:1.7rem; font-weight:500; margin-bottom:0.5rem; color:var(--ink); }
+    .alt-row .alt-text p { color:var(--charcoal); line-height:1.7; font-size:0.95rem; }
+    .alt-row.img-right { flex-direction:row-reverse; }
+    @media (max-width:768px) { .alt-row,.alt-row.img-right { flex-direction:column; } .alt-row .alt-img { width:100%; } .alt-row .alt-text { width:100%; text-align:center; } }
+
+    .icon-box { display:flex; justify-content:center; align-items:center; font-size:3.5rem; background:var(--cream-deep); border-radius:4px; aspect-ratio:1/1; width:100%; }
+
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0;
+      background: linear-gradient(90deg, var(--gold), var(--gold-soft));
+      z-index: 60;
+      transition: width 0.05s ease-linear;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ====== PROGRESS BAR ====== -->
+  <div id="progress-bar"></div>
+
+  <!-- ====== NAVIGATION (Fixed, Z-Index 9999) ====== -->
+  <header id="navbar">
+    <div class="brand">SARGAWA</div>
+    <div class="tab-nav" id="desktop-nav">
+      <a href="#" onclick="switchView('home')" class="active">Home</a>
+      <a href="#" onclick="switchView('about-us')">About Us</a>
+      <a href="#" onclick="switchView('rooms')">Rooms</a>
+      <a href="#" onclick="switchView('banquet')">Banquet</a>
+      <a href="#" onclick="switchView('activities')">Activities</a>
+      <a href="#" onclick="switchView('refreshment')">Refreshment</a>
+      <a href="#" onclick="switchView('blogs')">Blogs</a>
+      <a href="#" onclick="switchView('sustainability')">Sustainability</a>
+      <a href="#" onclick="switchView('virtualtour')">Virtual Tour</a>
+      <a href="#" onclick="switchView('reachus')">Reach Us</a>
+    </div>
+    <button id="menu-toggle" aria-label="Toggle menu">☰</button>
+  </header>
+
+  <!-- ====== MOBILE MENU ====== -->
+  <div id="mobile-menu">
+    <button id="mobile-close">✕</button>
+    <a href="#" onclick="switchView('home'); closeMobileMenu();">Home</a>
+    <a href="#" onclick="switchView('about-us'); closeMobileMenu();">About Us</a>
+    <a href="#" onclick="switchView('rooms'); closeMobileMenu();">Rooms</a>
+    <a href="#" onclick="switchView('banquet'); closeMobileMenu();">Banquet</a>
+    <a href="#" onclick="switchView('activities'); closeMobileMenu();">Activities</a>
+    <a href="#" onclick="switchView('refreshment'); closeMobileMenu();">Refreshment</a>
+    <a href="#" onclick="switchView('blogs'); closeMobileMenu();">Blogs</a>
+    <a href="#" onclick="switchView('sustainability'); closeMobileMenu();">Sustainability</a>
+    <a href="#" onclick="switchView('virtualtour'); closeMobileMenu();">Virtual Tour</a>
+    <a href="#" onclick="switchView('reachus'); closeMobileMenu();">Reach Us</a>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- ====== VIEW CONTAINERS ====== -->
+
+  <!-- ====== HOME VIEW ====== -->
+  <div id="view-home" class="view active">
+
+    <!-- HERO -->
+    <section class="min-h-screen relative flex flex-col items-center justify-center px-6 py-[120px] bg-cover bg-center bg-no-repeat" style="background-image: linear-gradient(rgba(250, 246, 237, 0.82), rgba(243, 233, 210, 0.88)), url('https://images.unsplash.com/photo-1599661046289-e31897846e41?q=80&w=1600');">
+      <div id="hero-content" class="relative z-10 text-center max-w-[820px] will-change-transform">
+        <div class="walkthrough-stage" data-delay="0.1">
+          <p class="tracked gold-text text-[13px] mb-[18px]">Est. 2023 &nbsp;·&nbsp; Chhattisgarh,India </p>
+        </div>
+        <div class="walkthrough-stage" data-delay="0.3">
+          <h1 class="display text-[clamp(48px,8vw,96px)] leading-[1.02] font-semibold my-5">
+            Sargawa Palace <br><span class="italic font-normal">Resort</span>
+          </h1>
+        </div>
+        <div class="walkthrough-stage" data-delay="0.5">
+          <p class="text-[17px] leading-[1.7] text-[#5A5348] max-w-[560px] mx-auto mb-9">
+            A living palace on the edge of the Aravallis, restored stone by stone and offered, for the first time, as home.
+          </p>
+        </div>
+        <div class="walkthrough-stage" data-delay="0.7">
+          <a href="#reserve" class="tracked inline-block px-10 py-4 border border-[#B78A45] text-[#2A2420] no-underline text-[12px]">Reserve Your Stay</a>
+        </div>
+      </div>
+      <div id="hero-scroll-indicator" class="absolute bottom-9 flex flex-col items-center gap-[6px] text-[#8A7F68] bounce-anim">
+        <span class="tracked text-[10px]">Scroll</span>
+        <i data-lucide="chevron-down" size="16"></i>
+      </div>
+    </section>
+
+    <!-- WALKTHROUGH -->
+    <section id="walkthrough" class="relative h-[500vh] bg-gradient-to-br from-[#4a3620] to-[#7a5a30]">
+      <div class="sticky top-0 h-screen overflow-hidden">
+        <div id="walk-stages-target" class="w-full h-full relative">
+          <!-- Stage 1 -->
+          <div class="absolute inset-0 transition-opacity duration-100 ease-linear walk-stage-block" style="opacity: 1; z-index: 2;">
+            <div class="absolute inset-0 transform scale-[1.12] transition-transform duration-100 ease-linear img-scaler-layer">
+              <div class="safe-image-container walk-fallback">
+                <img src="https://images.unsplash.com/photo-1601571574713-349e4e867fa6?q=80&w=1600" class="w-full h-full object-cover brightness-[0.55]" onerror="this.style.display='none'">
+              </div>
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-b from-[rgba(20,16,12,0.2)] to-[rgba(20,16,12,0.75)]"></div>
+            <div class="absolute left-1/2 bottom-[14%] -translate-x-1/2 text-center text-[#FAF6ED] w-[min(680px,88vw)] text-layer-walk walkthrough-stage" data-delay="0.1">
+              <p class="tracked text-[11px] text-[#E7B97A] mb-[14px]">01 — The Approach</p>
+              <h3 class="display text-[clamp(30px,4.5vw,52px)] font-medium mb-[14px]">Through the outer gate</h3>
+              <p class="text-[15px] leading-[1.7] text-[#E5DCC8]">A mile of avenue trees before the first sandstone wall appears.</p>
+            </div>
+          </div>
+          <!-- Stage 2 -->
+          <div class="absolute inset-0 transition-opacity duration-100 ease-linear walk-stage-block" style="opacity: 0; z-index: 1;">
+            <div class="absolute inset-0 transform scale-[1.12] transition-transform duration-100 ease-linear img-scaler-layer">
+              <div class="safe-image-container walk-fallback">
+                <img src="https://images.unsplash.com/photo-1670254812851-e59013163aee?q=80&w=1600" class="w-full h-full object-cover brightness-[0.55]" onerror="this.style.display='none'">
+              </div>
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-b from-[rgba(20,16,12,0.2)] to-[rgba(20,16,12,0.75)]"></div>
+            <div class="absolute left-1/2 bottom-[14%] -translate-x-1/2 text-center text-[#FAF6ED] w-[min(680px,88vw)] text-layer-walk walkthrough-stage" data-delay="0.2">
+              <p class="tracked text-[11px] text-[#E7B97A] mb-[14px]">02 — The Threshold</p>
+              <h3 class="display text-[clamp(30px,4.5vw,52px)] font-medium mb-[14px]">The Hathi Pol doors</h3>
+              <p class="text-[15px] leading-[1.7] text-[#E5DCC8]">Hand-carved teak doors, tall enough for a royal elephant procession.</p>
+            </div>
+          </div>
+          <!-- Stage 3 -->
+          <div class="absolute inset-0 transition-opacity duration-100 ease-linear walk-stage-block" style="opacity: 0; z-index: 1;">
+            <div class="absolute inset-0 transform scale-[1.12] transition-transform duration-100 ease-linear img-scaler-layer">
+              <div class="safe-image-container walk-fallback">
+                <img src="assets/main" class="w-full h-full object-cover brightness-[0.55]" onerror="this.style.display='none'">
+              </div>
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-b from-[rgba(20,16,12,0.2)] to-[rgba(20,16,12,0.75)]"></div>
+            <div class="absolute left-1/2 bottom-[14%] -translate-x-1/2 text-center text-[#FAF6ED] w-[min(680px,88vw)] text-layer-walk walkthrough-stage" data-delay="0.3">
+              <p class="tracked text-[11px] text-[#E7B97A] mb-[14px]">03 — The Durbar Hall</p>
+              <h3 class="display text-[clamp(30px,4.5vw,52px)] font-medium mb-[14px]">Where the court once sat</h3>
+              <p class="text-[15px] leading-[1.7] text-[#E5DCC8]">Frescoed ceilings and chandeliers, kept exactly as the royal family left them.</p>
+            </div>
+          </div>
+          <!-- Stage 4 -->
+          <div class="absolute inset-0 transition-opacity duration-100 ease-linear walk-stage-block" style="opacity: 0; z-index: 1;">
+            <div class="absolute inset-0 transform scale-[1.12] transition-transform duration-100 ease-linear img-scaler-layer">
+              <div class="safe-image-container walk-fallback">
+                <img src="https://images.unsplash.com/photo-1777180249046-abf7d640e0d9?q=80&w=1600" class="w-full h-full object-cover brightness-[0.55]" onerror="this.style.display='none'">
+              </div>
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-b from-[rgba(20,16,12,0.2)] to-[rgba(20,16,12,0.75)]"></div>
+            <div class="absolute left-1/2 bottom-[14%] -translate-x-1/2 text-center text-[#FAF6ED] w-[min(680px,88vw)] text-layer-walk walkthrough-stage" data-delay="0.4">
+              <p class="tracked text-[11px] text-[#E7B97A] mb-[14px]">04 — The Chamber</p>
+              <h3 class="display text-[clamp(30px,4.5vw,52px)] font-medium mb-[14px]">Your room, tonight</h3>
+              <p class="text-[15px] leading-[1.7] text-[#E5DCC8]">Every suite opens onto a private view of the Aravalli hills.</p>
+            </div>
+          </div>
+          <!-- Stage 5 -->
+          <div class="absolute inset-0 transition-opacity duration-100 ease-linear walk-stage-block" style="opacity: 0; z-index: 1;">
+            <div class="absolute inset-0 transform scale-[1.12] transition-transform duration-100 ease-linear img-scaler-layer">
+              <div class="safe-image-container walk-fallback">
+                <img src="https://images.unsplash.com/photo-1700985958409-926261a4f28d?q=80&w=1600" class="w-full h-full object-cover brightness-[0.55]" onerror="this.style.display='none'">
+              </div>
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-b from-[rgba(20,16,12,0.2)] to-[rgba(20,16,12,0.75)]"></div>
+            <div class="absolute left-1/2 bottom-[14%] -translate-x-1/2 text-center text-[#FAF6ED] w-[min(680px,88vw)] text-layer-walk walkthrough-stage" data-delay="0.5">
+              <p class="tracked text-[11px] text-[#E7B97A] mb-[14px]">05 — Nightfall</p>
+              <h3 class="display text-[clamp(30px,4.5vw,52px)] font-medium mb-[14px]">When the diyas are lit</h3>
+              <p class="text-[15px] leading-[1.7] text-[#E5DCC8]">The façade is hand-lit each evening, exactly as it was three centuries ago.</p>
+            </div>
+          </div>
+        </div>
+        <div class="absolute right-7 top-1/2 -translate-y-1/2 flex flex-col gap-[14px] z-30" id="walk-bullets">
+          <div class="w-[6px] h-[28px] rounded-[4px] bg-[#E7B97A] transition-all duration-300"></div>
+          <div class="w-[6px] h-[6px] rounded-[4px] bg-[rgba(250,246,237,0.35)] transition-all duration-300"></div>
+          <div class="w-[6px] h-[6px] rounded-[4px] bg-[rgba(250,246,237,0.35)] transition-all duration-300"></div>
+          <div class="w-[6px] h-[6px] rounded-[4px] bg-[rgba(250,246,237,0.35)] transition-all duration-300"></div>
+          <div class="w-[6px] h-[6px] rounded-[4px] bg-[rgba(250,246,237,0.35)] transition-all duration-300"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LEGACY -->
+    <section id="legacy" class="py-[140px] px-6 max-w-[1180px] mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-20 items-center">
+        <div class="reveal-element">
+          <div class="relative aspect-[4/5] rounded-[4px] overflow-hidden shadow-[0_40px_80px_-30px_rgba(122,36,48,0.25)] h-full w-full">
+            <div class="safe-image-container">
+              <img src="https://images.unsplash.com/photo-1637584498138-1f7122e48082?q=80&w=1200" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'">
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="reveal-element" style="transition-delay: 150ms;">
+            <p class="tracked gold-text text-[12px] mb-4">The Legacy</p>
+          </div>
+          <h2 class="display reveal-heading text-[clamp(32px,4vw,48px)] font-medium mb-6 leading-[1.15]"></h2>
+          <div class="reveal-element" style="transition-delay: 150ms;">
+            <div class="gold-line mb-6"></div>
+            <p class="text-[#5A5348] linen-base leading-[1.85] mb-[18px] text-[16px]">
+              Sargawa began as a hunting retreat for the Rathore court, expanded over generations into a full palace of sandstone jharokhas, mirrored halls, and stepwell gardens. Descendants of the original royal family still oversee its restoration today.
+            </p>
+            <p class="text-[#5A5348] linen-base leading-[1.85] text-[16px]">
+              Every wing has been rebuilt using the original quarry, the original artisans' descendants, and the original intent: a home fit for royalty, quietly offered to those who visit.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUITES -->
+    <section id="suites" class="py-[100px] pb-[140px] px-6 bg-[#F3EBD9]">
+      <div class="max-w-[1180px] mx-auto">
+        <div class="text-center mb-[72px]">
+          <div class="reveal-element">
+            <p class="tracked gold-text text-[12px] mb-4">The Chambers</p>
+          </div>
+          <h2 class="display reveal-heading text-[clamp(32px,4vw,48px)] font-medium flex justify-center"></h2>
+        </div>
+        <div class="flex flex-col gap-8" id="suites-target">
+          <!-- Card 1: Image Left, Text Right (even) -->
+          <div class="flex flex-col md:flex-row items-center gap-8 md:gap-16 w-full my-12 reveal-element">
+            <div class="w-full md:w-1/2 relative overflow-hidden aspect-[3/4] bg-[#DED5C0]">
+              <div class="safe-image-container suite-fallback">
+                <img src="https://images.unsplash.com/photo-1744000311635-0280df5cc00e?q=80&w=1400" class="w-full h-full object-cover transition-transform duration-600 ease-in-out group-hover:scale-[1.04]" onerror="this.style.display='none'">
+              </div>
+            </div>
+            <div class="w-full md:w-1/2">
+              <h3 class="display text-2xl font-semibold mb-2">The Rajwada Suite</h3>
+              <p class="text-[#5A5348] text-[14.5px] leading-[1.7] font-light">A private courtyard suite beneath hand-carved sandstone jharokhas, where morning light falls in lattice patterns across silk upholstery.</p>
+            </div>
+          </div>
+
+          <!-- Card 2: Image Right, Text Left (odd) -->
+          <div class="flex flex-col md:flex-row md:flex-row-reverse items-center gap-8 md:gap-16 w-full my-12 reveal-element">
+            <div class="w-full md:w-1/2 relative overflow-hidden aspect-[3/4] bg-[#DED5C0]">
+              <div class="safe-image-container suite-fallback">
+                <img src="https://images.unsplash.com/photo-1573052905904-34ad8c27f0cc?q=80&w=1400" class="w-full h-full object-cover transition-transform duration-600 ease-in-out group-hover:scale-[1.04]" onerror="this.style.display='none'">
+              </div>
+            </div>
+            <div class="w-full md:w-1/2">
+              <h3 class="display text-2xl font-semibold mb-2">The Zenana Wing</h3>
+              <p class="text-[#5A5348] text-[14.5px] leading-[1.7] font-light">Once the palace's private quarters, now four chambers wrapped in frescoed walls and a shared terrace over the stepwell gardens.</p>
+            </div>
+          </div>
+
+          <!-- Card 3: Image Left, Text Right (even) -->
+          <div class="flex flex-col md:flex-row items-center gap-8 md:gap-16 w-full my-12 reveal-element">
+            <div class="w-full md:w-1/2 relative overflow-hidden aspect-[3/4] bg-[#DED5C0]">
+              <div class="safe-image-container suite-fallback">
+                <img src="https://images.unsplash.com/photo-1777169794972-12095816073b?q=80&w=1400" class="w-full h-full object-cover transition-transform duration-600 ease-in-out group-hover:scale-[1.04]" onerror="this.style.display='none'">
+              </div>
+            </div>
+            <div class="w-full md:w-1/2">
+              <h3 class="display text-2xl font-semibold mb-2">The Sheesh Mahal Room</h3>
+              <p class="text-[#5A5348] text-[14.5px] leading-[1.7] font-light">Mirrored ceilings and candlelight recall the palace's original hall of mirrors, paired with a freestanding marble soaking tub.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AMENITIES -->
+    <section id="amenities" class="py-[140px] px-6 max-w-[1180px] mx-auto">
+      <div class="text-center mb-[72px]">
+        <div class="reveal-element">
+          <p class="tracked gold-text text-[12px] mb-4">In Residence</p>
+        </div>
+        <h2 class="display reveal-heading text-[clamp(32px,4vw,48px)] font-medium flex justify-center"></h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-12" id="amenities-target">
+        <div class="reveal-element flex gap-5 items-start">
+          <div class="w-12 h-12 min-w-[48px] rounded-full border border-[#B78A45] flex items-center justify-center text-[#B78A45]">
+            <i data-lucide="crown" size="20" stroke-width="1.5"></i>
+          </div>
+          <div>
+            <h4 class="text-[16px] font-semibold mb-[6px]">Palace Heritage Tours</h4>
+            <p class="text-[#5A5348] text-[14px] leading-[1.6]">Guided walks through 400 years of royal history.</p>
+          </div>
+        </div>
+        <div class="reveal-element flex gap-5 items-start">
+          <div class="w-12 h-12 min-w-[48px] rounded-full border border-[#B78A45] flex items-center justify-center text-[#B78A45]">
+            <i data-lucide="wine" size="20" stroke-width="1.5"></i>
+          </div>
+          <div>
+            <h4 class="text-[16px] font-semibold mb-[6px]">The Vintners' Cellar</h4>
+            <p class="text-[#5A5348] text-[14px] leading-[1.6]">A subterranean cellar of rare regional reserves.</p>
+          </div>
+        </div>
+        <div class="reveal-element flex gap-5 items-start">
+          <div class="w-12 h-12 min-w-[48px] rounded-full border border-[#B78A45] flex items-center justify-center text-[#B78A45]">
+            <i data-lucide="waves" size="20" stroke-width="1.5"></i>
+          </div>
+          <div>
+            <h4 class="text-[16px] font-semibold mb-[6px]">Stepwell Spa</h4>
+            <p class="text-[#5A5348] text-[14px] leading-[1.6]">Ayurvedic rituals beside a restored royal stepwell.</p>
+          </div>
+        </div>
+        <div class="reveal-element flex gap-5 items-start">
+          <div class="w-12 h-12 min-w-[48px] rounded-full border border-[#B78A45] flex items-center justify-center text-[#B78A45]">
+            <i data-lucide="flower2" size="20" stroke-width="1.5"></i>
+          </div>
+          <div>
+            <h4 class="text-[16px] font-semibold mb-[6px]">Zenana Gardens</h4>
+            <p class="text-[#5A5348] text-[14px] leading-[1.6]">Fountained courtyards once reserved for royalty.</p>
+          </div>
+        </div>
+        <div class="reveal-element flex gap-5 items-start">
+          <div class="w-12 h-12 min-w-[48px] rounded-full border border-[#B78A45] flex items-center justify-center text-[#B78A45]">
+            <i data-lucide="concierge-bell" size="20" stroke-width="1.5"></i>
+          </div>
+          <div>
+            <h4 class="text-[16px] font-semibold mb-[6px]">Private Durbar Dining</h4>
+            <p class="text-[#5A5348] text-[14px] leading-[1.6]">Personal chefs in the palace's old audience hall.</p>
+          </div>
+        </div>
+        <div class="reveal-element flex gap-5 items-start">
+          <div class="w-12 h-12 min-w-[48px] rounded-full border border-[#B78A45] flex items-center justify-center text-[#B78A45]">
+            <i data-lucide="sparkles" size="20" stroke-width="1.5"></i>
+          </div>
+          <div>
+            <h4 class="text-[16px] font-semibold mb-[6px]">Nightfall Illuminations</h4>
+            <p class="text-[#5A5348] text-[14px] leading-[1.6]">The façade lit by hand-lit diyas each evening.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALLERY -->
+    <section id="gallery" class="py-[100px] relative z-10 bg-[#FAF6ED] overflow-hidden">
+      <div class="text-center px-6 pb-12 relative z-20 bg-[#FAF6ED]">
+        <div class="reveal-element">
+          <p class="tracked gold-text text-[12px] mb-4">Glimpses</p>
+        </div>
+        <h2 class="display reveal-heading text-[clamp(32px,4vw,48px)] font-medium flex justify-center mb-6"></h2>
+      </div>
+      <div class="flex gap-4 px-6 relative z-10 mt-8" id="gallery-target">
+        <div class="relative flex-1 aspect-[3/4] overflow-hidden gallery-parallax-block">
+          <div class="safe-image-container suite-fallback">
+            <img src="https://images.unsplash.com/photo-1601571666853-da1081ae1017?q=80&w=1200" class="w-full h-full object-cover" onerror="this.style.display='none'">
+          </div>
+        </div>
+        <div class="relative flex-1 aspect-[3/4] overflow-hidden gallery-parallax-block">
+          <div class="safe-image-container suite-fallback">
+            <img src="https://images.unsplash.com/photo-1610209002126-98100929155c?q=80&w=1200" class="w-full h-full object-cover" onerror="this.style.display='none'">
+          </div>
+        </div>
+        <div class="relative flex-1 aspect-[3/4] overflow-hidden gallery-parallax-block">
+          <div class="safe-image-container suite-fallback">
+            <img src="https://images.unsplash.com/photo-1670254812851-e59013163aee?q=80&w=1200" class="w-full h-full object-cover" onerror="this.style.display='none'">
+          </div>
+        </div>
+        <div class="relative flex-1 aspect-[3/4] overflow-hidden gallery-parallax-block">
+          <div class="safe-image-container suite-fallback">
+            <img src="https://images.unsplash.com/photo-1724382981275-f144e3a12cdb?q=80&w=1200" class="w-full h-full object-cover" onerror="this.style.display='none'">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RESERVE -->
+    <section id="reserve" class="py-[160px] px-6 bg-[#7A2430] text-[#FAF6ED] text-center relative z-20">
+      <div class="reveal-element">
+        <p class="tracked text-[12px] mb-5" style="color:#E7B97A">By Appointment & Private Stay</p>
+        <h2 class="display text-[clamp(34px,5vw,60px)] font-medium mb-7">The palace opens its gates <br> for very few, each season.</h2>
+        <p class="max-w-[520px] mx-auto mb-10 text-[#EAD9C8] leading-[1.8]">Enquire with our residence office to arrange dates, private dining, and a heritage guide for your stay.</p>
+        <a href="#" class="tracked inline-block px-11 py-4 border border-[#E7B97A] text-[#FAF6ED] no-underline text-[12px]">Enquire Now</a>
+      </div>
+    </section>
+
+    <!-- ====== CHRONICLES OF PATRONAGE ====== -->
+    <section class="chronicles-section">
+      <div class="max-w-[1100px] mx-auto">
+        <div class="ledger-title">Chronicles of Patronage</div>
+        <div class="ledger-sub">Guest Stories & Testimonials</div>
+        <div class="ledger-divider"></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+          <div class="review-stats-ledger">
+            <div class="big-rating" id="averageRating">0.0</div>
+            <div class="stars" id="averageStars"></div>
+            <p class="count-label">Based on <span id="totalReviews">0</span> Guest Reviews</p>
+            <div class="review-form-ledger mt-6 text-left">
+              <h5 class="font-medium mb-3 text-[#DEC28C] tracking-[0.1em] text-sm uppercase">Leave Your Review</h5>
+              <input type="text" id="reviewName" placeholder="Your Noble Name">
+              <select id="reviewRating">
+                <option value="5">⭐⭐⭐⭐⭐ (5/5)</option>
+                <option value="4">⭐⭐⭐⭐ (4/5)</option>
+                <option value="3">⭐⭐⭐ (3/5)</option>
+              </select>
+              <textarea id="reviewComment" placeholder="Share your royal stay experience..." rows="3"></textarea>
+              <button id="reviewSubmitBtn" class="btn-submit-ledger">Submit Review</button>
+            </div>
+          </div>
+          <div id="reviewsContainer" class="review-list-ledger max-h-[500px] overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====== NEW PREMIUM LUXURY FOOTER (replaces old footer) ====== -->
+    <footer class="bg-[#1C1613] text-[#FBF8F2] font-sans relative z-50 border-t border-[#B4863E]/20" style="background-color: #1C1613; color: #FBF8F2; font-family: 'Manrope', sans-serif;">
+      
+      <div style="height: 2px; width: 100%; background: linear-gradient(90deg, transparent, rgba(180, 134, 62, 0.4), transparent);"></div>
+
+      <div class="max-w-7xl mx-auto px-6 py-16 md:py-24" style="max-width: 80rem; margin: 0 auto; padding: 4rem 1.5rem;">
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-8 mb-16" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; margin-bottom: 4rem;">
+              
+              <div style="display: flex; flex-direction: column; gap: 1rem;">
+                  <span style="font-family: 'Playfair Display', serif; font-size: 1.5rem; letter-spacing: 0.3em; text-transform: uppercase; color: #DEC28C;">Sargawa</span>
+                  <p style="font-size: 0.75rem; color: rgba(251, 248, 242, 0.6); font-weight: 300; line-height: 1.8; max-width: 280px;">
+                      An imperial sanctuary blending historic Rathore majesty with contemporary high luxury, quietly nestled amidst the eternal Aravalli landscapes.
+                  </p>
+                  <div style="display: flex; align-items: center; gap: 1rem; padding-top: 0.5rem;">
+                      <a href="#" class="footer-link-premium" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.2em; color: rgba(251, 248, 242, 0.4); transition: color 0.3s;">Instagram</a>
+                      <span style="color: rgba(180, 134, 62, 0.2);">•</span>
+                      <a href="#" class="footer-link-premium" style="font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.2em; color: rgba(251, 248, 242, 0.4); transition: color 0.3s;">Facebook</a>
+                  </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                  <h4 style="font-family: 'Playfair Display', serif; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.2em; color: #B4863E; margin-bottom: 0.5rem;">The Estate</h4>
+                  <ul style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.75rem; font-weight: 300; color: rgba(251, 248, 242, 0.7); list-style: none; padding: 0; margin: 0;">
+                      <li><a href="#" class="footer-link-premium">Luxury Suites</a></li>
+                      <li><a href="#" class="footer-link-premium">The Royal Banquet</a></li>
+                      <li><a href="#" class="footer-link-premium">Heritage Artifacts</a></li>
+                      <li><a href="#" class="footer-link-premium">Culinary Cellars</a></li>
+                  </ul>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                  <h4 style="font-family: 'Playfair Display', serif; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.2em; color: #B4863E; margin-bottom: 0.5rem;">Inquiries</h4>
+                  <ul style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.75rem; font-weight: 300; color: rgba(251, 248, 242, 0.7); list-style: none; padding: 0; margin: 0;">
+                      <li><a href="#" class="footer-link-premium">Bespeak Reservations</a></li>
+                      <li><a href="#" class="footer-link-premium">Privé Royal Memberships</a></li>
+                      <li><a href="#" class="footer-link-premium">Sustainable Heritage Care</a></li>
+                      <li><a href="#" class="footer-link-premium">Media Kit</a></li>
+                  </ul>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                  <h4 style="font-family: 'Playfair Display', serif; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.2em; color: #B4863E; margin-bottom: 0.5rem;">Coordinates</h4>
+                  <p style="font-size: 0.75rem; font-weight: 300; color: rgba(251, 248, 242, 0.7); line-height: 1.8; margin: 0;">
+                      Sargawa Palace Estate,<br>
+                      Rathore Court Range, Rajasthan, India
+                  </p>
+                  <p style="font-size: 0.75rem; color: #DEC28C; padding-top: 0.5rem; font-family: monospace; letter-spacing: 0.1em; margin: 0;">
+                      concierge@sargawa.com
+                  </p>
+              </div>
+
+          </div>
+
+          <div style="padding-top: 2rem; border: 1px solid rgba(180, 134, 62, 0.1); border-top: 1px solid rgba(180, 134, 62, 0.1); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+              <p style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.2em; color: rgba(251, 248, 242, 0.4); font-weight: 300; margin: 0;">
+                  &copy; 2026 Sargawa — The Palace Resort. Imperial Preservation Secured.
+              </p>
+              <div style="display: flex; gap: 1.5rem; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.2em; color: rgba(251, 248, 242, 0.4); font-weight: 300;">
+                  <a href="#" class="footer-link-premium">Privacy Charter</a>
+                  <a href="#" class="footer-link-premium">Terms of Sanctuary</a>
+              </div>
+          </div>
+      </div>
+    </footer>
+
+  </div> <!-- end #view-home -->
+
+  <!-- ====== OTHER VIEWS (initially hidden) ====== -->
+  <div id="view-about-us" class="view"></div>
+  <div id="view-rooms" class="view"></div>
+  <div id="view-banquet" class="view"></div>
+  <div id="view-activities" class="view"></div>
+  <div id="view-refreshment" class="view"></div>
+  <div id="view-blogs" class="view"></div>
+  <div id="view-sustainability" class="view"></div>
+  <div id="view-virtualtour" class="view"></div>
+  <div id="view-reachus" class="view"></div>
+
+  <!-- ====== MODALS ====== -->
+  <!-- Split Showcase Modal -->
+  <div id="splitShowcaseModal" class="modal-overlay">
+    <div class="modal-card">
+      <button class="close-modal" onclick="closeSplitModal()">✕</button>
+      <div class="split-grid">
+        <div class="split-left">
+          <img id="splitMainImg" class="main-img" src="" alt="Feature">
+          <div id="splitThumbnailsRow" class="thumb-row"></div>
+          <button class="btn-360" onclick="trigger360View()">🔄 Launch Interactive 360° Panorama</button>
+        </div>
+        <div class="split-right">
+          <span class="tracked gold-text text-[11px]" id="splitLabelTag">PREMIUM</span>
+          <h2 id="splitTitle" class="display text-[2rem] font-medium mt-1">Title</h2>
+          <div class="spec-strip"><span id="splitSpecArea">Area</span><span id="splitSpecCap">Capacity</span></div>
+          <div class="rate-box" id="splitRateBox">
+            <span class="rate-label">Starting From</span>
+            <span class="rate-amount" id="splitRateAmount">₹0</span>
+            <span class="rate-label">/ Night</span>
+          </div>
+          <p id="splitDescription" class="text-[#5A5348] text-[0.95rem] leading-relaxed">Description</p>
+          <div class="meal-plan-wrapper" id="splitMealPlanWrapper">
+            <h4 class="display">🍽️ Select Meal Plan</h4>
+            <div class="meal-plans" id="splitMealPlansGrid"></div>
+          </div>
+          <div>
+            <h4 class="display text-[1.1rem] mt-4">⚜️ Premium Amenities</h4>
+            <div class="amenities-grid" id="splitAmenitiesGrid"></div>
+          </div>
+          <button id="splitActionBookBtn" class="btn-primary" style="width:100%; margin-top:1.5rem;">Proceed To Royal Reservation</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Booking Form Modal -->
+  <div id="bookingModal" class="modal-overlay">
+    <div class="modal-card" style="max-width:500px;">
+      <button class="close-modal" onclick="closeBookingModal()">✕</button>
+      <h2 id="modalTitle" class="display text-3xl font-medium">Book Now</h2>
+      <form id="royalBookingForm" class="booking-form">
+        <input type="hidden" id="bookingType" value="">
+        <label>Your Name</label>
+        <input type="text" id="guestName" required placeholder="Enter your full name">
+        <label>Mobile Number</label>
+        <input type="tel" id="mobileNumber" required placeholder="Enter contact number">
+        <label>Booking Date</label>
+        <input type="date" id="bookingDate" required>
+        <label id="dynamicLabel">Additional Info</label>
+        <div id="dynamicFieldContainer"></div>
+        <button type="submit" class="btn-primary">Submit Request</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====== SCRIPT ====== -->
+  <script src="script.js"></script>
+</body>
+</html>
